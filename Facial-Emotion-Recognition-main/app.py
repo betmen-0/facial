@@ -12,17 +12,76 @@ st.set_page_config(page_title="FaceSense AI", page_icon="🧠", layout="wide")
 
 st.markdown("""
 <style>
-.main {background: #f6f8fc;}
-.block-container {padding-top: 2rem;}
-.hero {padding: 1.5rem; border-radius: 18px; background: linear-gradient(120deg,#172554,#2563eb); color:white;}
-.small-muted {color:#64748b;}
+.main {
+    background: #0e1117;
+}
+.block-container {
+    padding-top: 2rem;
+    max-width: 1200px;
+}
+.hero {
+    padding: 2rem;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+.hero h1 {
+    font-size: 3rem;
+    margin: 0;
+    font-weight: 700;
+}
+.hero p {
+    font-size: 1.2rem;
+    margin: 0.5rem 0 0 0;
+    opacity: 0.95;
+}
+.stTabs [data-baseweb="tab-list"] {
+    gap: 2rem;
+    background: #1e1e1e;
+    padding: 1rem;
+    border-radius: 10px;
+}
+.stTabs [data-baseweb="tab"] {
+    color: #ffffff;
+    font-size: 1.1rem;
+    font-weight: 500;
+    padding: 0.75rem 1.5rem;
+}
+.stTabs [aria-selected="true"] {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 8px;
+}
+div[data-testid="stMetricValue"] {
+    font-size: 2rem;
+    color: #667eea;
+}
+.stProgress > div > div {
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+}
+h1, h2, h3, h4, h5, h6 {
+    color: #ffffff !important;
+}
+p, label, div {
+    color: #e0e0e0 !important;
+}
+.stWarning {
+    background: #2d2d2d;
+    border-left: 4px solid #ffa726;
+    color: #ffa726 !important;
+}
+.stInfo {
+    background: #1a237e;
+    border-left: 4px solid #667eea;
+}
 </style>
 """, unsafe_allow_html=True)
 
 st.markdown("""
 <div class="hero">
-<h1>FaceSense AI</h1>
-<p>Facial Expression Recognition | CNN + OpenCV</p>
+<h1>🧠 FaceSense AI</h1>
+<p>Real-time Facial Expression Recognition | Deep Learning powered</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -60,7 +119,9 @@ def show_results(image):
     annotated, results = analyze_image(image)
     left, right = st.columns([1.2, 1])
     with left:
-        st.image(annotated, caption="Detected faces and predicted expressions", use_container_width=True)
+        # Convert numpy array to PIL Image for Streamlit
+        annotated_pil = Image.fromarray(annotated)
+        st.image(annotated_pil, caption="Detected faces and predicted expressions", use_container_width=True)
     with right:
         if not results:
             st.warning("No face detected. Try a clear, front-facing image with good lighting.")
