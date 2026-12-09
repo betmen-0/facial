@@ -1,14 +1,14 @@
-
 from pathlib import Path
 import cv2
 import numpy as np
 import tensorflow as tf
+from tensorflow import keras
 
 # Project root directory
 ROOT = Path(__file__).resolve().parents[1]
 
-# Correct trained model path
-MODEL_PATH = ROOT / "models" / "best_emotion_model.keras"
+# Model weights path
+MODEL_PATH = ROOT / "models" / "emotion_model.h5"
 
 # Emotion class names
 CLASS_NAMES = [
@@ -22,6 +22,30 @@ CLASS_NAMES = [
 ]
 
 
+def build_model():
+    """Build the emotion recognition model architecture"""
+    model = keras.Sequential([
+        keras.layers.Conv2D(64, (5, 5), activation='relu', input_shape=(48, 48, 1)),
+        keras.layers.MaxPooling2D(pool_size=(5, 5), strides=(2, 2)),
+        
+        keras.layers.Conv2D(64, (3, 3), activation='relu'),
+        keras.layers.Conv2D(64, (3, 3), activation='relu'),
+        keras.layers.AveragePooling2D(pool_size=(3, 3), strides=(2, 2)),
+        
+        keras.layers.Conv2D(128, (3, 3), activation='relu'),
+        keras.layers.Conv2D(128, (3, 3), activation='relu'),
+        keras.layers.AveragePooling2D(pool_size=(3, 3), strides=(2, 2)),
+        
+        keras.layers.Flatten(),
+        keras.layers.Dense(1024, activation='relu'),
+        keras.layers.Dropout(0.2),
+        keras.layers.Dense(1024, activation='relu'),
+        keras.layers.Dropout(0.2),
+        keras.layers.Dense(7, activation='softmax')
+    ])
+    return model
+
+
 def load_model():
     if not MODEL_PATH.exists():
         raise FileNotFoundError(
@@ -30,7 +54,11 @@ def load_model():
 
     print("Loading trained emotion recognition model...")
 
-    model = tf.keras.models.load_model(MODEL_PATH)
+    # Build model architecture
+    model = build_model()
+    
+    # Load weights
+    model.load_weights(MODEL_PATH)
 
     print("Model loaded successfully!")
 
