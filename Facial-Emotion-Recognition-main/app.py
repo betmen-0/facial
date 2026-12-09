@@ -119,8 +119,9 @@ def show_results(image):
     annotated, results = analyze_image(image)
     left, right = st.columns([1.2, 1])
     with left:
-        # Convert numpy array to PIL Image for Streamlit
-        annotated_pil = Image.fromarray(annotated)
+        # Convert numpy array to uint8 and then to PIL Image
+        annotated_uint8 = annotated.astype(np.uint8)
+        annotated_pil = Image.fromarray(annotated_uint8)
         st.image(annotated_pil, caption="Detected faces and predicted expressions", use_container_width=True)
     with right:
         if not results:
